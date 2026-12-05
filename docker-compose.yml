@@ -46,6 +46,16 @@ services:
       redis:
         condition: service_healthy
 
+  inventory-service:
+    build: ./services/inventory-service
+    environment:
+      DATABASE_URL: postgresql+psycopg://platform:platformpass@postgres:5432/orders
+    ports:
+      - "8002:8002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   postgres_data:
   redis_data:
