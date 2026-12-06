@@ -1,5 +1,4 @@
 services:
-
   postgres:
     image: postgres:16-alpine
     container_name: postgres
@@ -72,6 +71,23 @@ services:
     container_name: notification-service
     ports:
       - "8003:8003"
+    restart: unless-stopped
+
+  api-gateway:
+    build: ./services/api-gateway
+    container_name: api-gateway
+    environment:
+      ORDER_SERVICE_URL: http://order-service:8000
+      PAYMENT_SERVICE_URL: http://payment-service:8001
+      INVENTORY_SERVICE_URL: http://inventory-service:8002
+      API_KEY: dev-platform-key-change-me
+      RATE_LIMIT: "60"
+    ports:
+      - "8080:8080"
+    depends_on:
+      - order-service
+      - payment-service
+      - inventory-service
     restart: unless-stopped
 
 volumes:
