@@ -62,3 +62,16 @@ venv/
 .vscode/
 .idea/
 docker-compose.override.yml
+terraform.tfvars
+
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+terraform.tfstate
+terraform.tfstate.*
+.terraform/
+*.tfplan
+__pycache__/
+*.pyc

@@ -1,0 +1,89 @@
+global:
+  imageRepository: "008300324837.dkr.ecr.ap-south-1.amazonaws.com/project-devops-assignment"
+  imageTag: "9ffa3a44d076"
+  awsRegion: "ap-south-1"
+
+secrets:
+  apiKey: "dev-platform-key-change-me"
+  postgresPassword: "change-this-demo-password"
+  databaseUrl: "postgresql+psycopg://platform:change-this-demo-password@postgres:5432/orders"
+  redisUrl: "redis://redis:6379/0"
+
+services:
+  api-gateway:
+    enabled: true
+    port: 8080
+    replicas: 1
+    env:
+      ORDER_SERVICE_URL: "http://order-service:8000"
+      PAYMENT_SERVICE_URL: "http://payment-service:8001"
+      INVENTORY_SERVICE_URL: "http://inventory-service:8002"
+      RATE_LIMIT: "60"
+
+  order-service:
+    enabled: true
+    port: 8000
+    replicas: 1
+    env:
+      AWS_REGION: "ap-south-1"
+      ORDER_EVENTS_TOPIC_ARN: "arn:aws:sns:ap-south-1:008300324837:devops-platform-dev-order-events"
+      OUTBOX_POLL_INTERVAL: "3"
+      OUTBOX_BATCH_SIZE: "10"
+
+  payment-service:
+    enabled: true
+    port: 8001
+    replicas: 1
+    env:
+      AWS_REGION: "ap-south-1"
+      SQS_QUEUE_URL: "https://sqs.ap-south-1.amazonaws.com/008300324837/devops-platform-dev-payment-queue"
+      ENABLE_SQS_CONSUMER: "false"
+      IDEMPOTENCY_TTL: "86400"
+
+  inventory-service:
+    enabled: true
+    port: 8002
+    replicas: 1
+    env:
+      AWS_REGION: "ap-south-1"
+      SQS_QUEUE_URL: "https://sqs.ap-south-1.amazonaws.com/008300324837/devops-platform-dev-inventory-queue"
+      ENABLE_SQS_CONSUMER: "false"
+
+  notification-service:
+    enabled: true
+    port: 8003
+    replicas: 1
+    env:
+      AWS_REGION: "ap-south-1"
+      SQS_QUEUE_URL: "https://sqs.ap-south-1.amazonaws.com/008300324837/devops-platform-dev-notification-queue"
+      ENABLE_SQS_CONSUMER: "false"
+
+postgres:
+  enabled: true
+  storage: 5Gi
+
+redis:
+  enabled: true
+
+ingress:
+  enabled: false
+  className: alb
+  host: ""
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 256Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 2
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1

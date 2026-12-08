@@ -1,0 +1,21 @@
+{{- range $name, $service := .Values.services }}
+{{- if $service.enabled }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}-config
+  labels:
+    app: {{ $name }}
+data:
+  {{- range $key, $value := $service.env }}
+  {{ $key }}: {{ $value | quote }}
+  {{- end }}
+  {{- if eq $name "api-gateway" }}
+  API_KEY: "dev-platform-key-change-me"
+  {{- end }}
+  {{- if or (eq $name "order-service") (eq $name "inventory-service") }}
+  AWS_REGION: {{ $.Values.global.awsRegion | quote }}
+  {{- end }}
+{{- end }}
+{{- end }}
